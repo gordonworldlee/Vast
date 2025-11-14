@@ -18,7 +18,6 @@ public:
     double travelEndTime = 0.0;
     double unloadEndTime = 0.0;
     double totalMiningTime = 0.0;
-    double totalWaitTime = 0.0;
     double totalTravelTime = 0.0;
     double totalUnloadingTime = 0.0;
     double currentMiningDuration = 0.0;
@@ -76,11 +75,11 @@ public:
 
     void run() {
         while (currentTime < simulationDuration) {
-            for (auto& station : stations) {
-                updateStation(station);
-            }
             for (auto& truck : trucks) {
                 updateTruck(truck);
+            }
+            for (auto& station : stations) {
+                updateStation(station);
             }
             // Advance by 1 minute
             currentTime += 1.0; 
@@ -105,7 +104,6 @@ private:
                 }
                 break;
             case Truck::WAITING:
-                truck.totalWaitTime += 1.0;
                 break;
             case Truck::UNLOADING:
                 if (currentTime >= truck.unloadEndTime) {
@@ -154,7 +152,6 @@ private:
         for (const auto& truck : trucks) {
             std::cout << "Truck " << truck.id << ":\n";
             std::cout << "  Total Mining Time: " << truck.totalMiningTime << " min\n";
-            std::cout << "  Total Wait Time: " << truck.totalWaitTime << " min\n";
             std::cout << "  Total Travel Time: " << truck.totalTravelTime << " min\n";
             std::cout << "  Total Unloading Time: " << truck.totalUnloadingTime << " min\n";
         }
@@ -166,9 +163,19 @@ private:
     }
 };
 
-int main() {
+int main(int argc, char* argv[]) {
+    // Default values
     int numberOfTrucks = 10;
     int numberOfStations = 3;
+
+    // Parse command-line arguments
+    if (argc >= 2) {
+        numberOfTrucks = std::stoi(argv[1]);
+    }
+    if (argc >= 3) {
+        numberOfStations = std::stoi(argv[2]);
+    }
+
     MiningSimulation sim(numberOfTrucks, numberOfStations);
     sim.run();
     return 0;
