@@ -123,7 +123,7 @@ private:
         double minWaitTime = stations[0].waitingTrucks.size() * unloadTime;
 
         for (int i = 0; i < stations.size(); ++i) {
-            if (!stations[i].isOccupied) {
+            if (!stations[i].isOccupied && stations[i].waitingTrucks.empty()) {
                 bestStation = i;
                 break;
             }
