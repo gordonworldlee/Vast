@@ -51,3 +51,24 @@ This simulation models a continuous 72 hour lunar mining operation, tracking the
 
 6. **Statistics Reporting**:
    - After the simulation, detailed statistics are printed for each truck and station.
+
+### Main Loop Logic
+
+The simulation runs in discrete time steps, advancing by 1 minute at a time. During each iteration of the loop:
+
+- **Truck State Updates**:
+  - Each truck is checked to see if it has completed its current task (mining, traveling, or unloading).
+  - If a truck finishes mining, it transitions to traveling to an unload station.
+  - If a truck finishes traveling, it is assigned to the station with the shortest wait time.
+  - If a truck finishes unloading, it returns to mining with a new random duration.
+
+- **Station Queue Management**:
+  - Each station checks if it is free and has trucks waiting in its queue.
+  - If a station is free and has trucks waiting, it starts unloading the next truck in the queue.
+  - If a station is currently unloading a truck, it checks if the unloading is complete. If so, it marks the station as free and updates its utilization statistics.
+
+- **Time Advancement**:
+  - After processing all trucks and stations, the simulation time is incremented by 1 minute.
+  - This process repeats until the simulation reaches the specified duration (72 hours).
+
+This loop ensures that all trucks and stations are updated in a synchronized manner, maintaining accurate state transitions and statistics throughout the simulation.

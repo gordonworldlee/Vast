@@ -5,6 +5,10 @@
 #include <algorithm>
 #include <iomanip>
 
+/**
+ * Represents a mining truck in the lunar Helium-3 mining simulation.
+ * Tracks the truck's state, timing, and statistics.
+ */
 class Truck {
 public:
     int id;
@@ -22,12 +26,22 @@ public:
     double totalUnloadingTime = 0.0;
     double currentMiningDuration = 0.0;
 
+    /**
+     * Constructor for Truck.
+     * @param id Unique identifier for the truck
+     * @param rng Random number generator for mining duration
+     * @param miningTimeDist Distribution for mining duration
+     */
     Truck(int id, std::mt19937& rng, std::uniform_int_distribution<int>& miningTimeDist): id(id) {
         currentMiningDuration = miningTimeDist(rng);
         miningEndTime = currentMiningDuration;
     }
 };
 
+/**
+ * Represents an unload station in the mining simulation.
+ * Manages truck queues and tracks utilization.
+ */
 class UnloadStation {
 public:
     std::queue<Truck*> waitingTrucks;
@@ -36,12 +50,21 @@ public:
     double totalUtilization = 0.0;
     double lastStartTime = 0.0;
 
+    /**
+     * Starts unloading a truck at the station.
+     * @param truck Pointer to the truck to unload
+     * @param time Current simulation time
+     */
     void startUnloading(Truck* truck, double time) {
         currentTruck = truck;
         isOccupied = true;
         lastStartTime = time;
     }
 
+    /**
+     * Finishes unloading the current truck.
+     * @param time Current simulation time
+     */
     void finishUnloading(double time) {
         if (currentTruck) {
             totalUtilization += time - lastStartTime;
@@ -51,6 +74,10 @@ public:
     }
 };
 
+/**
+ * Main simulation class for lunar Helium-3 mining.
+ * Manages trucks, stations, and simulation logic.
+ */
 class MiningSimulation {
 private:
     std::vector<Truck> trucks;
@@ -67,12 +94,20 @@ private:
     const double simulationDuration = 72 * 60;
 
 public:
+    /**
+     * Constructor for MiningSimulation.
+     * @param n Number of trucks
+     * @param m Number of unload stations
+     */
     MiningSimulation(int n, int m) : stations(m), rng(std::random_device{}()), miningTimeDist(60, 300) {
         for (int i = 0; i < n; ++i) {
             trucks.emplace_back(i + 1, rng, miningTimeDist);
         }
     }
 
+    /**
+     * Runs the simulation for the specified 72 hour duration.
+     */
     void run() {
         while (currentTime < simulationDuration) {
             for (auto& truck : trucks) {
@@ -88,6 +123,10 @@ public:
     }
 
 private:
+    /**
+     * Updates the state of a truck based on current time.
+     * @param truck Reference to the truck to update
+     */
     void updateTruck(Truck& truck) {
         switch (truck.state) {
             case Truck::MINING:
@@ -116,6 +155,10 @@ private:
         }
     }
 
+    /**
+     * Assigns a truck to the station with the shortest wait time.
+     * @param truck Reference to the truck to assign
+     */
     void assignToStation(Truck& truck) {
         int bestStation = 0;
         double minWaitTime = stations[0].waitingTrucks.size() * unloadTime;
@@ -135,6 +178,10 @@ private:
         truck.state = Truck::WAITING;
     }
 
+    /**
+     * Updates the state of an unload station.
+     * @param station Reference to the station to update
+     */
     void updateStation(UnloadStation& station) {
         if (!station.isOccupied && !station.waitingTrucks.empty()) {
             Truck* nextTruck = station.waitingTrucks.front();
@@ -168,7 +215,7 @@ int main(int argc, char* argv[]) {
     int numberOfTrucks = 10;
     int numberOfStations = 3;
 
-    // Parse command-line arguments
+    // Parse command line arguments
     if (argc >= 2) {
         numberOfTrucks = std::stoi(argv[1]);
     }
