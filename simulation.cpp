@@ -76,11 +76,11 @@ public:
 
     void run() {
         while (currentTime < simulationDuration) {
-            for (auto& truck : trucks) {
-                updateTruck(truck);
-            }
             for (auto& station : stations) {
                 updateStation(station);
+            }
+            for (auto& truck : trucks) {
+                updateTruck(truck);
             }
             // Advance by 1 minute
             currentTime += 1.0; 
@@ -96,11 +96,11 @@ private:
                     truck.totalMiningTime += truck.currentMiningDuration;
                     truck.state = Truck::TRAVELING_TO_STATION;
                     truck.travelEndTime = currentTime + travelTime;
-                    truck.totalTravelTime += travelTime;
                 }
                 break;
             case Truck::TRAVELING_TO_STATION:
                 if (currentTime >= truck.travelEndTime) {
+                    truck.totalTravelTime += travelTime;
                     assignToStation(truck);
                 }
                 break;
@@ -110,7 +110,8 @@ private:
             case Truck::UNLOADING:
                 if (currentTime >= truck.unloadEndTime) {
                     truck.state = Truck::MINING;
-                    truck.miningEndTime = currentTime + miningTimeDist(rng);
+                    truck.currentMiningDuration = miningTimeDist(rng);
+                    truck.miningEndTime = currentTime + truck.currentMiningDuration;
                     truck.totalUnloadingTime += unloadTime;
                 }
                 break;
@@ -119,8 +120,16 @@ private:
 
     void assignToStation(Truck& truck) {
         int bestStation = 0;
-        for (int i = 1; i < stations.size(); ++i) {
-            if (stations[i].waitingTrucks.size() < stations[bestStation].waitingTrucks.size()) {
+        double minWaitTime = stations[0].waitingTrucks.size() * unloadTime;
+
+        for (int i = 0; i < stations.size(); ++i) {
+            if (!stations[i].isOccupied) {
+                bestStation = i;
+                break;
+            }
+            double waitTime = stations[i].waitingTrucks.size() * unloadTime;
+            if (waitTime < minWaitTime) {
+                minWaitTime = waitTime;
                 bestStation = i;
             }
         }
